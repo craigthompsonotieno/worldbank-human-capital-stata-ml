@@ -15,7 +15,7 @@ set scheme s1color
 * 1. Load project setup
 *------------------------------------------------------------
 
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/01_setup.do"
+do "Scripts/01_setup.do"
 
 
 *------------------------------------------------------------
@@ -335,7 +335,163 @@ if !_rc {
 
 
 *------------------------------------------------------------
-* 14. Actual vs predicted chart
+* 14. Export detailed regression parameter table
+*------------------------------------------------------------
+
+display as text "Exporting detailed regression parameter table"
+
+tempname regout
+tempfile regression_parameters
+
+postfile `regout' ///
+    str20 model ///
+    str40 parameter ///
+    double coefficient standard_error t_stat p_value ci_lower ci_upper ///
+    double n_obs r_squared adj_r_squared rmse mae ///
+    using `regression_parameters', replace
+
+
+*------------------------------
+* Model 1 parameters
+*------------------------------
+
+estimates restore model1
+
+local n_obs = e(N)
+local r2 = e(r2)
+local ar2 = e(r2_a)
+
+foreach v in log_gdppc log_healthexppc _cons {
+
+    local b  = _b[`v']
+    local se = _se[`v']
+    local t  = `b' / `se'
+    local p  = 2 * ttail(e(df_r), abs(`t'))
+    local ll = `b' - invttail(e(df_r), 0.025) * `se'
+    local ul = `b' + invttail(e(df_r), 0.025) * `se'
+
+    post `regout' ///
+        ("Model 1") ///
+        ("`v'") ///
+        (`b') ///
+        (`se') ///
+        (`t') ///
+        (`p') ///
+        (`ll') ///
+        (`ul') ///
+        (`n_obs') ///
+        (`r2') ///
+        (`ar2') ///
+        (`rmse_m1') ///
+        (`mae_m1')
+}
+
+
+*------------------------------
+* Model 2 parameters
+*------------------------------
+
+estimates restore model2
+
+local n_obs = e(N)
+local r2 = e(r2)
+local ar2 = e(r2_a)
+
+foreach v in log_gdppc log_healthexppc educ_gdp electricity urban_share fertility internet unemployment sec_enroll_g _cons {
+
+    local b  = _b[`v']
+    local se = _se[`v']
+    local t  = `b' / `se'
+    local p  = 2 * ttail(e(df_r), abs(`t'))
+    local ll = `b' - invttail(e(df_r), 0.025) * `se'
+    local ul = `b' + invttail(e(df_r), 0.025) * `se'
+
+    post `regout' ///
+        ("Model 2") ///
+        ("`v'") ///
+        (`b') ///
+        (`se') ///
+        (`t') ///
+        (`p') ///
+        (`ll') ///
+        (`ul') ///
+        (`n_obs') ///
+        (`r2') ///
+        (`ar2') ///
+        (`rmse_m2') ///
+        (`mae_m2')
+}
+
+
+*------------------------------
+* Model 3 parameters
+*------------------------------
+
+estimates restore model3
+
+local n_obs = e(N)
+local r2 = e(r2)
+local ar2 = e(r2_a)
+
+foreach v in log_gdppc log_healthexppc electricity fertility internet sec_enroll_g _cons {
+
+    local b  = _b[`v']
+    local se = _se[`v']
+    local t  = `b' / `se'
+    local p  = 2 * ttail(e(df_r), abs(`t'))
+    local ll = `b' - invttail(e(df_r), 0.025) * `se'
+    local ul = `b' + invttail(e(df_r), 0.025) * `se'
+
+    post `regout' ///
+        ("Model 3") ///
+        ("`v'") ///
+        (`b') ///
+        (`se') ///
+        (`t') ///
+        (`p') ///
+        (`ll') ///
+        (`ul') ///
+        (`n_obs') ///
+        (`r2') ///
+        (`ar2') ///
+        (`rmse_m3') ///
+        (`mae_m3')
+}
+
+postclose `regout'
+
+
+preserve
+
+    use `regression_parameters', clear
+
+    label variable model          "Model"
+    label variable parameter      "Parameter"
+    label variable coefficient    "Coefficient"
+    label variable standard_error "Standard error"
+    label variable t_stat         "t statistic"
+    label variable p_value        "p-value"
+    label variable ci_lower       "95% CI lower"
+    label variable ci_upper       "95% CI upper"
+    label variable n_obs          "Training observations"
+    label variable r_squared      "R-squared"
+    label variable adj_r_squared  "Adjusted R-squared"
+    label variable rmse           "Test RMSE"
+    label variable mae            "Test MAE"
+
+    export excel using "$models/regression_parameter_table.xlsx", ///
+        firstrow(varlabels) replace
+
+    export delimited using "$models/regression_parameter_table.csv", replace
+
+restore
+
+display as result "Saved:"
+display as result "$models/regression_parameter_table.xlsx"
+display as result "$models/regression_parameter_table.csv"
+
+*------------------------------------------------------------
+* 15. Actual vs predicted chart
 *------------------------------------------------------------
 
 display as text "Creating actual vs predicted chart"
@@ -358,7 +514,7 @@ display as result "$graphs/23_actual_vs_predicted_full_model.png"
 
 
 *------------------------------------------------------------
-* 15. Prediction error distribution
+* 16. Prediction error distribution
 *------------------------------------------------------------
 
 display as text "Creating prediction error distribution chart"
@@ -378,7 +534,7 @@ display as result "$graphs/24_prediction_error_distribution.png"
 
 
 *------------------------------------------------------------
-* 16. Compare model performance visually
+* 17. Compare model performance visually
 *------------------------------------------------------------
 
 preserve
@@ -424,7 +580,7 @@ display as result "$models/model_performance_long.xlsx"
 
 
 *------------------------------------------------------------
-* 17. Export scored prediction sample
+* 18. Export scored prediction sample
 *------------------------------------------------------------
 
 display as text "Exporting prediction sample"
@@ -442,7 +598,7 @@ display as result "$models/test_sample_predictions.xlsx"
 
 
 *------------------------------------------------------------
-* 18. Create latest-year prediction table
+* 19. Create latest-year prediction table
 *------------------------------------------------------------
 
 preserve
@@ -473,7 +629,7 @@ display as result "$models/latest_year_prediction_gaps.xlsx"
 
 
 *------------------------------------------------------------
-* 19. Save modeling dataset
+* 20. Save modeling dataset
 *------------------------------------------------------------
 
 save "$processed/wdi_prediction_model_dataset.dta", replace
@@ -483,7 +639,7 @@ display as result "$processed/wdi_prediction_model_dataset.dta"
 
 
 *------------------------------------------------------------
-* 20. Display final model performance
+* 21. Display final model performance
 *------------------------------------------------------------
 
 display as text "======================================================"
@@ -501,7 +657,7 @@ display as text "======================================================"
 
 
 *------------------------------------------------------------
-* 21. Show directory contents for confirmation
+* 22. Show directory contents for confirmation
 *------------------------------------------------------------
 
 display as text "------------------------------------------------------------"
@@ -522,7 +678,7 @@ dir "$processed"
 
 
 *------------------------------------------------------------
-* 22. Close log
+* 23. Close log
 *------------------------------------------------------------
 
 display as text "======================================================"

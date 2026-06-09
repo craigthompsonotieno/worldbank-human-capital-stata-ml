@@ -24,7 +24,7 @@ clear all
 set more off
 version 15.1
 
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/01_setup.do"
+do "Scripts/01_setup.do"
 
 
 /********************************************************************

@@ -16,8 +16,9 @@ The project includes:
 * Exploratory data analysis
 * K-means clustering
 * Prediction modeling
+* Regression parameter export
 * Model evaluation
-* Export of tables, graphs, and model outputs
+* Export of tables, graphs, model outputs, and processed datasets
 
 ---
 
@@ -31,7 +32,8 @@ Specifically, the project aims to:
 2. Explore relationships between survival to age 65 and selected development indicators.
 3. Group country-year observations into development profiles using k-means clustering.
 4. Build prediction models for survival to age 65.
-5. Evaluate prediction performance using RMSE and MAE.
+5. Export regression parameters and model performance results.
+6. Evaluate prediction performance using RMSE and MAE.
 
 ---
 
@@ -121,6 +123,22 @@ WorldBank_Human_Capital_Stata/
 ├── README.md
 └── .gitignore
 ```
+
+---
+
+## Directory Setup
+
+The project uses a relative directory approach.
+
+Instead of hardcoding the full local path inside every script, the user only needs to set the working directory to the main project folder before running the scripts.
+
+The setup script uses the current working directory as the project root:
+
+```stata
+global project "`c(pwd)'"
+```
+
+This makes the project easier to move between computers and easier to reproduce from GitHub.
 
 ---
 
@@ -253,6 +271,7 @@ Main tasks:
 * Fits three linear prediction models.
 * Evaluates model performance using RMSE and MAE.
 * Exports model performance tables.
+* Exports detailed regression parameter tables.
 * Exports regression coefficient tables.
 * Creates actual-versus-predicted and prediction-error graphs.
 * Saves the modeling dataset.
@@ -298,6 +317,8 @@ Output/Models/model_performance.xlsx
 Output/Models/model1_coefficients.xlsx
 Output/Models/model2_coefficients.xlsx
 Output/Models/model3_coefficients.xlsx
+Output/Models/regression_parameter_table.xlsx
+Output/Models/regression_parameter_table.csv
 Output/Models/test_sample_predictions.xlsx
 Output/Models/latest_year_prediction_gaps.xlsx
 Data/Processed/wdi_prediction_model_dataset.dta
@@ -310,6 +331,70 @@ Output/Graphs/23_actual_vs_predicted_full_model.png
 Output/Graphs/24_prediction_error_distribution.png
 Output/Graphs/25_model_performance_comparison.png
 ```
+
+---
+
+## Regression Parameter Table
+
+The prediction script exports a detailed regression parameter table for the three models.
+
+The table includes:
+
+* Model name
+* Parameter name
+* Coefficient
+* Standard error
+* t-statistic
+* p-value
+* 95% confidence interval lower bound
+* 95% confidence interval upper bound
+* Number of training observations
+* R-squared
+* Adjusted R-squared
+* Test RMSE
+* Test MAE
+
+Main regression parameter outputs:
+
+```text
+Output/Models/regression_parameter_table.xlsx
+Output/Models/regression_parameter_table.csv
+```
+
+This table is useful for reporting the estimated model parameters and comparing the three prediction models.
+
+---
+
+## Prediction Outputs
+
+The prediction script also exports test-sample predictions and latest-year prediction gaps.
+
+Main prediction outputs:
+
+```text
+Output/Models/test_sample_predictions.xlsx
+Output/Models/latest_year_prediction_gaps.xlsx
+```
+
+The test-sample prediction file includes:
+
+* Country name
+* Country code
+* Year
+* Actual survival to age 65
+* Predicted survival to age 65 from each model
+* Prediction errors
+* Training/test sample label
+
+The latest-year prediction gap table includes:
+
+* Country name
+* Country code
+* Year
+* Actual survival to age 65
+* Predicted survival to age 65
+* Prediction gap
+* Selected predictor variables
 
 ---
 
@@ -327,6 +412,7 @@ The project applies the following methods:
 * K-means clustering
 * Train/test split
 * Linear regression prediction models
+* Model parameter export
 * Model evaluation using RMSE and MAE
 
 ---
@@ -353,25 +439,29 @@ The project runs without `esttab`, but if it is installed, the prediction script
 
 There is no `run_all` script in this project. The scripts are designed to be run manually, one by one, in the correct order.
 
-Run the scripts in the following order:
+First, set the working directory to the main project folder.
+
+Example:
 
 ```stata
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/01_setup.do"
-
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/02_import_clean_wdi.do"
-
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/03_exploratory_analysis.do"
-
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/04_clustering.do"
-
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/05_prediction_model.do"
+cd "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata"
 ```
 
-If the project is moved to another computer or folder, update the project path in:
+Then run the scripts in order using relative paths:
 
-```text
-Scripts/01_setup.do
+```stata
+do "Scripts/01_setup.do"
+
+do "Scripts/02_import_clean_wdi.do"
+
+do "Scripts/03_exploratory_analysis.do"
+
+do "Scripts/04_clustering.do"
+
+do "Scripts/05_prediction_model.do"
 ```
+
+If the project is moved to another computer or folder, only the `cd` command needs to be updated. The scripts themselves can continue using relative paths.
 
 ---
 
@@ -398,22 +488,45 @@ Then run the scripts in order.
 
 ## GitHub Data Policy
 
-The `.gitignore` file is configured to exclude raw data and generated processed datasets.
+The `.gitignore` file is configured to exclude raw data but keep processed data.
 
-This is done because:
+Raw data is ignored because:
 
 * Raw data files can be large.
 * Raw files may be updated or downloaded separately.
-* Processed files can be regenerated by running the scripts.
-* GitHub repositories are cleaner when only scripts, documentation, and selected outputs are tracked.
+* The project can be reproduced by placing the raw WDI files in `Data/Raw/`.
+
+Processed data is included because:
+
+* It allows users to inspect the cleaned analysis-ready datasets.
+* It makes the project easier to review on GitHub.
+* It supports reproducibility of the exploratory, clustering, and prediction stages.
 
 Recommended ignored folders/files:
 
 ```text
 Data/Raw/
-Data/Processed/*.dta
-Data/Processed/*.csv
 Output/Logs/
+*.tmp
+*.bak
+*.smcl
+*.stswp
+*.gph
+Thumbs.db
+Desktop.ini
+~$*.xlsx
+```
+
+Recommended tracked folders/files:
+
+```text
+Data/Processed/
+Output/Graphs/
+Output/Models/
+Output/Tables/
+Scripts/
+README.md
+.gitignore
 ```
 
 ---
@@ -433,6 +546,7 @@ The workflow produces:
 * Cluster assignment dataset
 * Prediction model performance table
 * Regression coefficient tables
+* Detailed regression parameter table
 * Test-sample predictions
 * Latest-year prediction gaps
 * Actual-versus-predicted graph
@@ -455,6 +569,8 @@ Model performance is assessed using:
 * **MAE**: Mean Absolute Error
 
 Lower RMSE and MAE values indicate better prediction performance.
+
+The regression parameter table helps interpret the direction, size, and statistical significance of the predictors in each model.
 
 ---
 

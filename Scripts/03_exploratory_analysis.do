@@ -13,7 +13,7 @@ version 15.1
 * 1. Load project setup
 *------------------------------------------------------------
 
-do "C:/Users/craig/OneDrive/Desktop/WorldBank_Human_Capital_Stata/Scripts/01_setup.do"
+do "Scripts/01_setup.do"
 
 
 *------------------------------------------------------------
