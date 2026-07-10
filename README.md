@@ -613,3 +613,25 @@ Craig Thompson Otieno
 ## Repository Description
 
 Machine learning analysis of World Bank Development Indicators using Stata 15.1 SE to explore, cluster, and predict survival to age 65.
+
+## License and Data Attribution
+
+### Source code
+
+The original Stata scripts, documentation and analytical workflow in this repository are licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Craig Thompson Omondi Otieno.
+
+### World Bank data
+
+The MIT License applies only to the original code and documentation created for this project. It does not apply to World Bank datasets or other third-party data.
+
+This project uses indicators from the World Bank's World Development Indicators database. Users should consult the metadata and licensing terms for each indicator before reusing or redistributing the underlying data.
+
+Suggested attribution:
+
+> World Bank. World Development Indicators. Data accessed and processed for the World Bank Human Capital Machine Learning Project.
+
+### Disclaimer
+
+The findings, interpretations and conclusions presented in this repository are those of the author and do not represent the views or endorsement of the World Bank or its data providers.
